@@ -3,12 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Harpoon Inclinometer</title>
+  <title>Harpoon Inclinometer Game</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="gameContainer" class="game-container">
-    <canvas id="gameCanvas" width="960" height="540"></canvas>
+    <header class="game-header">
+      <h1>Harpoon Inclinometer Game</h1>
+    </header>
+    <main class="game-stage">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Harpoon Inclinometer Game Canvas"></canvas>
+    </main>
+    <footer class="game-footer">
+      <p id="statusText">Ready to aim.</p>
+    </footer>
   </div>
   <script src="game.js"></script>
 </body>
