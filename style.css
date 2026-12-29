@@ -252,6 +252,13 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
 .btn.primary {
   background: linear-gradient(180deg, var(--brass-bright), var(--brass));
   border-color: var(--brass-dark);

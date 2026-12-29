@@ -56,6 +56,8 @@
     powerValue.textContent = `${state.powerPct}%`;
     scoreValue.textContent = state.score;
     shotsValue.textContent = state.shots;
+    fireBtn.disabled = Boolean(state.projectile);
+    fireBtn.textContent = state.projectile ? "In Flight..." : "Fire Harpoon";
   }
 
   function setStatus(message) {
@@ -120,6 +122,7 @@
     // Out of bounds / water splash
     if (p.x > CANVAS_WIDTH + 40 || p.x < -40 || p.y > WATER_Y + 25) {
       state.projectile = null;
+      updateHUD();
       setStatus("Missed! Adjust the inclinometer angle or power.");
     }
   }
@@ -565,7 +568,7 @@
       state.powerPct = Math.max(20, state.powerPct - 1);
       powerSlider.value = state.powerPct;
       updateHUD();
-    } else if (event.code === "Space") {
+    } else if (event.code === "Space" || event.code === "Enter") {
       event.preventDefault();
       fireHarpoon();
     }
