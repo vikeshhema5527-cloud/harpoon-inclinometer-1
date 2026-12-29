@@ -14,8 +14,15 @@
   const fireBtn = document.getElementById("fireBtn");
   const resetBtn = document.getElementById("resetBtn");
 
+  const CANVAS_WIDTH = 960;
+  const CANVAS_HEIGHT = 540;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = CANVAS_WIDTH * dpr;
+  canvas.height = CANVAS_HEIGHT * dpr;
+  ctx.scale(dpr, dpr);
+
   const GRAVITY = 420; // px/s^2
-  const WATER_Y = canvas.height - 90;
+  const WATER_Y = CANVAS_HEIGHT - 90;
   const LAUNCHER = { x: 110, y: WATER_Y - 18 };
   const MAX_SPEED = 780;
 
@@ -32,7 +39,7 @@
 
   function spawnTarget() {
     const minX = 430;
-    const maxX = canvas.width - 90;
+    const maxX = CANVAS_WIDTH - 90;
     const radius = 24;
     state.target = {
       x: minX + Math.random() * (maxX - minX),
@@ -111,7 +118,7 @@
     }
 
     // Out of bounds / water splash
-    if (p.x > canvas.width + 40 || p.x < -40 || p.y > WATER_Y + 25) {
+    if (p.x > CANVAS_WIDTH + 40 || p.x < -40 || p.y > WATER_Y + 25) {
       state.projectile = null;
       setStatus("Missed! Adjust the inclinometer angle or power.");
     }
@@ -122,19 +129,19 @@
     sky.addColorStop(0, "#0d2236");
     sky.addColorStop(1, "#1e4463");
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, canvas.width, WATER_Y);
+    ctx.fillRect(0, 0, CANVAS_WIDTH, WATER_Y);
 
     // Horizon glow
     ctx.fillStyle = "rgba(240, 180, 76, 0.12)";
-    ctx.fillRect(0, WATER_Y - 30, canvas.width, 30);
+    ctx.fillRect(0, WATER_Y - 30, CANVAS_WIDTH, 30);
 
     // Water surface
     ctx.fillStyle = "#0a2a43";
-    ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
+    ctx.fillRect(0, WATER_Y, CANVAS_WIDTH, CANVAS_HEIGHT - WATER_Y);
 
     ctx.beginPath();
     ctx.moveTo(0, WATER_Y);
-    for (let x = 0; x <= canvas.width; x += 24) {
+    for (let x = 0; x <= CANVAS_WIDTH; x += 24) {
       const y = WATER_Y + Math.sin((x + state.waveOffset) * 0.03) * 5;
       ctx.lineTo(x, y);
     }
