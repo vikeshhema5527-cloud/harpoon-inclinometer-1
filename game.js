@@ -29,6 +29,7 @@
   const state = {
     angleDeg: Number(angleSlider.value),
     powerPct: Number(powerSlider.value),
+    tension: 0,
     score: 0,
     shots: 0,
     projectile: null,
@@ -78,6 +79,7 @@
       trail: [],
     };
     state.shots += 1;
+    state.tension = Math.min(100, Math.max(state.tension, state.powerPct * 0.65));
     updateHUD();
     setStatus("Harpoon launched!");
   }
@@ -85,6 +87,7 @@
   function resetGame() {
     state.score = 0;
     state.shots = 0;
+    state.tension = 0;
     state.projectile = null;
     spawnTarget();
     updateHUD();
@@ -95,7 +98,17 @@
     state.waveOffset += dt * 45;
 
     const p = state.projectile;
-    if (!p) return;
+    if (!p) {
+      // Relax line tension toward baseline proportional to power setting
+      const baseline = state.powerPct * 0.15;
+      state.tension += (baseline - state.tension) * Math.min(1, dt * 3.5);
+      return;
+    }
+
+    // Update tension dynamically from projectile speed
+    const speed = Math.hypot(p.vx, p.vy);
+    const targetTension = Math.min(100, (speed / MAX_SPEED) * 100);
+    state.tension += (targetTension - state.tension) * Math.min(1, dt * 5);
 
     p.trail.push({ x: p.x, y: p.y });
     if (p.trail.length > 24) p.trail.shift();
@@ -112,6 +125,7 @@
       if (Math.hypot(dx, dy) <= state.target.radius + 6) {
         state.target.hit = true;
         state.score += 100;
+        state.tension = 100;
         state.projectile = null;
         updateHUD();
         setStatus("Direct hit! +100 points. New target spawned.");
@@ -441,7 +455,17 @@
 
   function drawProjectile() {
     const p = state.projectile;
-    if (!p) return;
+    if (!p) {
+      // Relax line tension toward baseline proportional to power setting
+      const baseline = state.powerPct * 0.15;
+      state.tension += (baseline - state.tension) * Math.min(1, dt * 3.5);
+      return;
+    }
+
+    // Update tension dynamically from projectile speed
+    const speed = Math.hypot(p.vx, p.vy);
+    const targetTension = Math.min(100, (speed / MAX_SPEED) * 100);
+    state.tension += (targetTension - state.tension) * Math.min(1, dt * 5);
 
     // Trail
     if (p.trail.length > 1) {
@@ -549,6 +573,55 @@
     ctx.restore();
   }
 
+  function drawTensionGauge() {
+    const x = CANVAS_WIDTH - 210;
+    const y = 26;
+    const w = 180;
+    const h = 16;
+    const pct = Math.max(0, Math.min(100, state.tension)) / 100;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(7, 21, 34, 0.78)";
+    ctx.strokeStyle = "rgba(115, 179, 214, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - 10, y - 20, w + 20, h + 32, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#8fb0c7";
+    ctx.font = "600 10px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("LINE TENSION", x, y - 7);
+
+    ctx.fillStyle = "#eef5fa";
+    ctx.textAlign = "right";
+    ctx.fillText(`${Math.round(state.tension)}%`, x + w, y - 7);
+
+    // Track
+    ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 8);
+    ctx.fill();
+
+    // Fill color shifts with tension level
+    let fillColor = "#4ecdc4";
+    if (state.tension >= 75) {
+      fillColor = "#e05d5d";
+    } else if (state.tension >= 45) {
+      fillColor = "#f0b44c";
+    }
+
+    if (pct > 0.01) {
+      ctx.fillStyle = fillColor;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w * pct, h, 8);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
   function render() {
     drawSkyAndWater();
     drawInclinometerArc();
@@ -556,6 +629,7 @@
     drawLauncher();
     drawProjectile();
     drawInclinometerGauge();
+    drawTensionGauge();
   }
 
   function loop(timestamp) {
