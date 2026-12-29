@@ -104,10 +104,11 @@
     p.x += p.vx * dt;
     p.y += p.vy * dt;
 
-    // Target collision check
+    // Target collision check (matches bobbing visual position)
     if (state.target && !state.target.hit) {
+      const targetBob = Math.sin(state.waveOffset * 0.045) * 4;
       const dx = p.x - state.target.x;
-      const dy = p.y - state.target.y;
+      const dy = p.y - (state.target.y + targetBob);
       if (Math.hypot(dx, dy) <= state.target.radius + 6) {
         state.target.hit = true;
         state.score += 100;
