@@ -22,6 +22,8 @@
   ctx.scale(dpr, dpr);
 
   const GRAVITY = 420; // px/s^2
+  const MIN_ANGLE = -15;
+  const MAX_ANGLE = 15;
   const WATER_Y = CANVAS_HEIGHT - 90;
   const LAUNCHER = { x: 110, y: WATER_Y - 18 };
   const MAX_SPEED = 780;
@@ -49,10 +51,15 @@
     };
   }
 
+  function formatAngle(deg) {
+    return deg > 0 ? `+${deg}` : `${deg}`;
+  }
+
   function updateHUD() {
-    angleLabel.textContent = state.angleDeg;
+    const formatted = formatAngle(state.angleDeg);
+    angleLabel.textContent = formatted;
     powerLabel.textContent = state.powerPct;
-    angleValue.textContent = `${state.angleDeg}°`;
+    angleValue.textContent = `${formatted}°`;
     powerValue.textContent = `${state.powerPct}%`;
     scoreValue.textContent = state.score;
     shotsValue.textContent = state.shots;
@@ -194,25 +201,30 @@
   }
 
   function drawInclinometerArc() {
-    const radius = 85;
+    const radius = 95;
+    const minRad = (-MAX_ANGLE * Math.PI) / 180;
+    const maxRad = (-MIN_ANGLE * Math.PI) / 180;
+
     ctx.save();
     ctx.translate(LAUNCHER.x, LAUNCHER.y);
 
+    // Arc from -15° to +15°
     ctx.beginPath();
-    ctx.arc(0, 0, radius, -Math.PI / 2, 0);
-    ctx.strokeStyle = "rgba(240, 180, 76, 0.35)";
+    ctx.arc(0, 0, radius, minRad, maxRad);
+    ctx.strokeStyle = "rgba(240, 180, 76, 0.45)";
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Tick marks every 15 degrees
-    for (let deg = 0; deg <= 90; deg += 15) {
+    // Tick marks every 5 degrees (-15° to +15°)
+    for (let deg = MIN_ANGLE; deg <= MAX_ANGLE; deg += 5) {
       const rad = (deg * Math.PI) / 180;
-      const inner = radius - (deg % 30 === 0 ? 12 : 6);
+      const isMajor = deg === 0 || deg === MIN_ANGLE || deg === MAX_ANGLE;
+      const inner = radius - (isMajor ? 14 : 7);
       ctx.beginPath();
       ctx.moveTo(Math.cos(rad) * inner, -Math.sin(rad) * inner);
       ctx.lineTo(Math.cos(rad) * radius, -Math.sin(rad) * radius);
-      ctx.strokeStyle = "rgba(237, 243, 248, 0.55)";
-      ctx.lineWidth = deg % 30 === 0 ? 2 : 1;
+      ctx.strokeStyle = deg === 0 ? "rgba(78, 205, 196, 0.85)" : "rgba(237, 243, 248, 0.6)";
+      ctx.lineWidth = isMajor ? 2 : 1;
       ctx.stroke();
     }
 
@@ -221,8 +233,8 @@
     ctx.beginPath();
     ctx.setLineDash([6, 6]);
     ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(currentRad) * (radius + 25), -Math.sin(currentRad) * (radius + 25));
-    ctx.strokeStyle = "rgba(240, 180, 76, 0.85)";
+    ctx.lineTo(Math.cos(currentRad) * (radius + 30), -Math.sin(currentRad) * (radius + 30));
+    ctx.strokeStyle = "rgba(240, 180, 76, 0.9)";
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -454,12 +466,12 @@
   window.addEventListener("keydown", (event) => {
     if (event.code === "ArrowUp") {
       event.preventDefault();
-      state.angleDeg = Math.min(80, state.angleDeg + 1);
+      state.angleDeg = Math.min(MAX_ANGLE, state.angleDeg + 1);
       angleSlider.value = state.angleDeg;
       updateHUD();
     } else if (event.code === "ArrowDown") {
       event.preventDefault();
-      state.angleDeg = Math.max(5, state.angleDeg - 1);
+      state.angleDeg = Math.max(MIN_ANGLE, state.angleDeg - 1);
       angleSlider.value = state.angleDeg;
       updateHUD();
     } else if (event.code === "ArrowRight") {
