@@ -439,12 +439,85 @@
     ctx.restore();
   }
 
+  function drawInclinometerGauge() {
+    const cx = 86;
+    const cy = 84;
+    const r = 56;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Outer brass bezel
+    const bezel = ctx.createRadialGradient(-10, -10, r - 10, 0, 0, r + 6);
+    bezel.addColorStop(0, "#ffd075");
+    bezel.addColorStop(0.65, "#c9922e");
+    bezel.addColorStop(1, "#6e4b10");
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+    ctx.fillStyle = bezel;
+    ctx.fill();
+
+    // Inner dark dial face
+    const face = ctx.createRadialGradient(0, -10, 4, 0, 0, r);
+    face.addColorStop(0, "#17344d");
+    face.addColorStop(1, "#071522");
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = face;
+    ctx.fill();
+
+    // Scale ticks from -100° to +100° mapped across the right semicircle
+    for (let deg = -100; deg <= 100; deg += 20) {
+      const rad = (deg * Math.PI) / 180;
+      const isMajor = deg === 0 || deg === -100 || deg === 100;
+      const inner = r - (isMajor ? 11 : 6);
+      const outer = r - 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(rad) * inner, -Math.sin(rad) * inner);
+      ctx.lineTo(Math.cos(rad) * outer, -Math.sin(rad) * outer);
+      ctx.strokeStyle = deg === 0 ? "#4ecdc4" : "rgba(237, 243, 248, 0.7)";
+      ctx.lineWidth = isMajor ? 2 : 1;
+      ctx.stroke();
+    }
+
+    // Live indicator needle
+    const needleRad = (state.angleDeg * Math.PI) / 180;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(needleRad) * (r - 12), -Math.sin(needleRad) * (r - 12));
+    ctx.strokeStyle = "#f0b44c";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    // Center pivot cap
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffd075";
+    ctx.fill();
+
+    // Label & digital readout
+    const formatted = state.angleDeg > 0 ? `+${state.angleDeg}°` : `${state.angleDeg}°`;
+    ctx.fillStyle = "#8fb0c7";
+    ctx.font = "600 9px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("INCLINOMETER", 0, -24);
+
+    ctx.fillStyle = "#eef5fa";
+    ctx.font = "700 15px system-ui, sans-serif";
+    ctx.fillText(formatted, 0, 26);
+
+    ctx.restore();
+  }
+
   function render() {
     drawSkyAndWater();
     drawInclinometerArc();
     drawTarget();
     drawLauncher();
     drawProjectile();
+    drawInclinometerGauge();
   }
 
   function loop(timestamp) {
