@@ -231,30 +231,128 @@
   }
 
   function drawLauncher() {
-    // Boat/deck platform
-    ctx.fillStyle = "#5c3d28";
+    const bob = Math.sin(state.waveOffset * 0.03) * 1.5;
+
+    ctx.save();
+    ctx.translate(0, bob);
+
+    // Hull shadow in water
+    ctx.fillStyle = "rgba(4, 15, 25, 0.45)";
     ctx.beginPath();
-    ctx.moveTo(30, WATER_Y - 12);
-    ctx.lineTo(185, WATER_Y - 12);
-    ctx.lineTo(165, WATER_Y + 18);
-    ctx.lineTo(48, WATER_Y + 18);
+    ctx.ellipse(108, WATER_Y + 18, 72, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Boat hull
+    const hullGrad = ctx.createLinearGradient(0, WATER_Y - 14, 0, WATER_Y + 20);
+    hullGrad.addColorStop(0, "#754c30");
+    hullGrad.addColorStop(1, "#3d2515");
+    ctx.fillStyle = hullGrad;
+    ctx.beginPath();
+    ctx.moveTo(26, WATER_Y - 12);
+    ctx.lineTo(192, WATER_Y - 12);
+    ctx.lineTo(168, WATER_Y + 20);
+    ctx.lineTo(44, WATER_Y + 20);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = "#3a2517";
+    ctx.strokeStyle = "#26160c";
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Harpoon barrel
+    // Brass/cream trim stripe along hull
+    ctx.beginPath();
+    ctx.moveTo(31, WATER_Y - 3);
+    ctx.lineTo(185, WATER_Y - 3);
+    ctx.strokeStyle = "#d9a44a";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Deck planking lip
+    ctx.fillStyle = "#8c5f3d";
+    ctx.fillRect(24, WATER_Y - 16, 170, 6);
+    ctx.strokeStyle = "#3a2415";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(24, WATER_Y - 16, 170, 6);
+
+    // Steel tripod pedestal mount
+    ctx.strokeStyle = "#3b4d5c";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(LAUNCHER.x - 22, WATER_Y - 16);
+    ctx.lineTo(LAUNCHER.x - 4, LAUNCHER.y);
+    ctx.moveTo(LAUNCHER.x + 22, WATER_Y - 16);
+    ctx.lineTo(LAUNCHER.x + 4, LAUNCHER.y);
+    ctx.stroke();
+
+    // Pedestal base plate
+    ctx.fillStyle = "#2a3945";
+    ctx.fillRect(LAUNCHER.x - 28, WATER_Y - 21, 56, 6);
+    ctx.strokeStyle = "#5c7285";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(LAUNCHER.x - 28, WATER_Y - 21, 56, 6);
+
+    // Harpoon gun mechanism (rotates with angle)
     const rad = (state.angleDeg * Math.PI) / 180;
     ctx.save();
     ctx.translate(LAUNCHER.x, LAUNCHER.y);
     ctx.rotate(-rad);
-    ctx.fillStyle = "#c9d6e2";
-    ctx.fillRect(0, -5, 48, 10);
+
+    // Rear recoil stock
+    ctx.fillStyle = "#364654";
+    ctx.fillRect(-16, -6, 18, 12);
+    ctx.strokeStyle = "#1c262e";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-16, -6, 18, 12);
+
+    // Main launch rail / barrel
+    const barrelGrad = ctx.createLinearGradient(0, -6, 0, 6);
+    barrelGrad.addColorStop(0, "#dbe5ed");
+    barrelGrad.addColorStop(0.5, "#9bb0c2");
+    barrelGrad.addColorStop(1, "#526678");
+    ctx.fillStyle = barrelGrad;
+    ctx.fillRect(0, -5, 50, 10);
+    ctx.strokeStyle = "#263340";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(0, -5, 50, 10);
+
+    // Tension bands on barrel
+    ctx.fillStyle = "#f0b44c";
+    ctx.fillRect(14, -6, 4, 12);
+    ctx.fillRect(34, -6, 4, 12);
+
+    // Loaded harpoon spear (shown when ready to fire)
+    if (!state.projectile) {
+      ctx.strokeStyle = "#edf3f8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(46, 0);
+      ctx.lineTo(66, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f0b44c";
+      ctx.beginPath();
+      ctx.moveTo(74, 0);
+      ctx.lineTo(62, -5);
+      ctx.lineTo(62, 5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Brass swivel pivot hub
     ctx.fillStyle = "#f0b44c";
     ctx.beginPath();
-    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.arc(0, 0, 11, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "#7a5314";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner bolt
+    ctx.fillStyle = "#263340";
+    ctx.beginPath();
+    ctx.arc(0, 0, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
     ctx.restore();
   }
 
