@@ -3,13 +3,16 @@
   --ocean-deep: #0b2236;
   --ocean-mid: #123654;
   --ocean-surface: #1c5377;
-  --panel-bg: rgba(9, 27, 43, 0.9);
-  --border: rgba(115, 179, 214, 0.25);
+  --panel-bg: rgba(9, 27, 43, 0.92);
+  --card-bg: rgba(6, 19, 31, 0.72);
+  --border: rgba(115, 179, 214, 0.24);
+  --border-accent: rgba(240, 180, 76, 0.45);
   --text-main: #eef5fa;
   --text-muted: #8fb0c7;
   --seafoam: #4ecdc4;
   --brass: #f0b44c;
   --brass-bright: #ffd075;
+  --brass-dark: #b87e1e;
 }
 
 * {
@@ -24,6 +27,7 @@ body {
   color: var(--text-main);
   background:
     radial-gradient(ellipse at 20% 0%, rgba(78, 205, 196, 0.16), transparent 50%),
+    radial-gradient(ellipse at 85% 10%, rgba(240, 180, 76, 0.1), transparent 45%),
     linear-gradient(180deg, var(--ocean-surface) 0%, var(--ocean-mid) 30%, var(--ocean-deep) 68%, var(--ocean-abyss) 100%);
   display: flex;
   align-items: center;
@@ -33,29 +37,72 @@ body {
 
 .game-container {
   width: 100%;
-  max-width: 1000px;
+  max-width: 1020px;
   background: var(--panel-bg);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
   overflow: hidden;
 }
 
 .game-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
   padding: 16px 24px;
-  background: linear-gradient(180deg, rgba(16, 48, 74, 0.78), rgba(7, 21, 34, 0.7));
+  background: linear-gradient(180deg, rgba(16, 48, 74, 0.78), rgba(7, 21, 34, 0.68));
   border-bottom: 1px solid var(--border);
-  text-align: center;
 }
 
-.game-header h1 {
-  font-size: 1.45rem;
+.brand h1 {
+  font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   background: linear-gradient(90deg, var(--brass-bright), var(--brass));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.subtitle {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stat {
+  min-width: 70px;
+  padding: 7px 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.stat .label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--seafoam);
+}
+
+.stat .value {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+  margin-top: 2px;
 }
 
 .game-stage {
@@ -73,13 +120,119 @@ body {
   cursor: crosshair;
 }
 
-.game-footer {
-  padding: 12px 24px 16px;
-  background: rgba(6, 19, 31, 0.65);
-  border-top: 1px solid var(--border);
+.status-banner {
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(6, 19, 31, 0.55);
+  border: 1px solid rgba(115, 179, 214, 0.14);
   text-align: center;
+  font-size: 0.9rem;
   color: var(--text-muted);
+  min-height: 2.2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 24px 20px;
+  background: linear-gradient(180deg, rgba(7, 21, 34, 0.6), rgba(5, 15, 25, 0.85));
+  border-top: 1px solid var(--border);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 210px;
+}
+
+.control-group label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.control-group label span {
+  color: var(--brass-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.control-group input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(78, 205, 196, 0.35), rgba(240, 180, 76, 0.55));
+  border: 1px solid var(--border);
+  outline: none;
+  cursor: pointer;
+}
+
+.control-group input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--brass-bright), var(--brass));
+  border: 2px solid var(--ocean-abyss);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.control-group input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--brass-bright), var(--brass));
+  border: 2px solid var(--ocean-abyss);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn {
+  padding: 11px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #1b3d59, #132d44);
+  color: var(--text-main);
   font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, var(--brass-bright), var(--brass));
+  border-color: var(--brass-dark);
+  color: #141c24;
 }
 
 @media (max-width: 680px) {
@@ -89,8 +242,16 @@ body {
 
   .game-header,
   .game-stage,
-  .game-footer {
+  .controls {
     padding-left: 14px;
     padding-right: 14px;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions .btn {
+    flex: 1;
   }
 }
