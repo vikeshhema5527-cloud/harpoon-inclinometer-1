@@ -22,8 +22,6 @@
   ctx.scale(dpr, dpr);
 
   const GRAVITY = 420; // px/s^2
-  const MIN_ANGLE = -15;
-  const MAX_ANGLE = 15;
   const WATER_Y = CANVAS_HEIGHT - 90;
   const LAUNCHER = { x: 110, y: WATER_Y - 18 };
   const MAX_SPEED = 780;
@@ -51,15 +49,10 @@
     };
   }
 
-  function formatAngle(deg) {
-    return deg > 0 ? `+${deg}` : `${deg}`;
-  }
-
   function updateHUD() {
-    const formatted = formatAngle(state.angleDeg);
-    angleLabel.textContent = formatted;
+    angleLabel.textContent = state.angleDeg;
     powerLabel.textContent = state.powerPct;
-    angleValue.textContent = `${formatted}°`;
+    angleValue.textContent = `${state.angleDeg}°`;
     powerValue.textContent = `${state.powerPct}%`;
     scoreValue.textContent = state.score;
     shotsValue.textContent = state.shots;
@@ -201,40 +194,55 @@
   }
 
   function drawInclinometerArc() {
-    const radius = 95;
-    const minRad = (-MAX_ANGLE * Math.PI) / 180;
-    const maxRad = (-MIN_ANGLE * Math.PI) / 180;
+    const radius = 85;
+    const minRad = (-100 * Math.PI) / 180;
+    const maxRad = (100 * Math.PI) / 180;
 
     ctx.save();
     ctx.translate(LAUNCHER.x, LAUNCHER.y);
 
-    // Arc from -15° to +15°
+    // Protractor arc from -100° to +100°
     ctx.beginPath();
-    ctx.arc(0, 0, radius, minRad, maxRad);
-    ctx.strokeStyle = "rgba(240, 180, 76, 0.45)";
+    ctx.arc(0, 0, radius, -maxRad, -minRad);
+    ctx.strokeStyle = "rgba(240, 180, 76, 0.35)";
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Tick marks every 5 degrees (-15° to +15°)
-    for (let deg = MIN_ANGLE; deg <= MAX_ANGLE; deg += 5) {
+    // Tick marks every 20 degrees from -100° to +100°
+    for (let deg = -100; deg <= 100; deg += 20) {
       const rad = (deg * Math.PI) / 180;
-      const isMajor = deg === 0 || deg === MIN_ANGLE || deg === MAX_ANGLE;
-      const inner = radius - (isMajor ? 14 : 7);
+      const isMajor = deg === 0 || deg === -100 || deg === 100 || deg % 40 === 0;
+      const inner = radius - (isMajor ? 12 : 6);
       ctx.beginPath();
       ctx.moveTo(Math.cos(rad) * inner, -Math.sin(rad) * inner);
       ctx.lineTo(Math.cos(rad) * radius, -Math.sin(rad) * radius);
-      ctx.strokeStyle = deg === 0 ? "rgba(78, 205, 196, 0.85)" : "rgba(237, 243, 248, 0.6)";
+      ctx.strokeStyle = deg === 0 ? "rgba(78, 205, 196, 0.8)" : "rgba(237, 243, 248, 0.55)";
       ctx.lineWidth = isMajor ? 2 : 1;
       ctx.stroke();
     }
+
+    // Labels for -100°, 0°, and +100°
+    ctx.fillStyle = "rgba(237, 243, 248, 0.7)";
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    [
+      { deg: -100, label: "-100°" },
+      { deg: 0, label: "0°" },
+      { deg: 100, label: "+100°" },
+    ].forEach(({ deg, label }) => {
+      const rad = (deg * Math.PI) / 180;
+      const labelR = radius + 16;
+      ctx.fillText(label, Math.cos(rad) * labelR, -Math.sin(rad) * labelR);
+    });
 
     // Current angle guide line
     const currentRad = (state.angleDeg * Math.PI) / 180;
     ctx.beginPath();
     ctx.setLineDash([6, 6]);
     ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(currentRad) * (radius + 30), -Math.sin(currentRad) * (radius + 30));
-    ctx.strokeStyle = "rgba(240, 180, 76, 0.9)";
+    ctx.lineTo(Math.cos(currentRad) * (radius + 25), -Math.sin(currentRad) * (radius + 25));
+    ctx.strokeStyle = "rgba(240, 180, 76, 0.85)";
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -466,12 +474,12 @@
   window.addEventListener("keydown", (event) => {
     if (event.code === "ArrowUp") {
       event.preventDefault();
-      state.angleDeg = Math.min(MAX_ANGLE, state.angleDeg + 1);
+      state.angleDeg = Math.min(100, state.angleDeg + 1);
       angleSlider.value = state.angleDeg;
       updateHUD();
     } else if (event.code === "ArrowDown") {
       event.preventDefault();
-      state.angleDeg = Math.max(MIN_ANGLE, state.angleDeg - 1);
+      state.angleDeg = Math.max(-100, state.angleDeg - 1);
       angleSlider.value = state.angleDeg;
       updateHUD();
     } else if (event.code === "ArrowRight") {
