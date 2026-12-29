@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harpoon Inclinometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="brand">
+        <h1>Harpoon Inclinometer</h1>
+        <p class="subtitle">Aim with angle &amp; power. Hit the targets.</p>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="label">Angle</span>
+          <span class="value" id="angleValue">35°</span>
+        </div>
+        <div class="stat">
+          <span class="label">Power</span>
+          <span class="value" id="powerValue">65%</span>
+        </div>
+        <div class="stat">
+          <span class="label">Score</span>
+          <span class="value" id="scoreValue">0</span>
+        </div>
+        <div class="stat">
+          <span class="label">Shots</span>
+          <span class="value" id="shotsValue">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Harpoon Inclinometer Game Canvas"></canvas>
+      <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
+        Adjust angle &amp; power, then press Space or Fire.
+      </div>
+    </main>
+
+    <footer class="controls">
+      <div class="control-group">
+        <label for="angleSlider">Angle (<span id="angleLabel">35</span>°)</label>
+        <input type="range" id="angleSlider" min="5" max="80" value="35" />
+      </div>
+      <div class="control-group">
+        <label for="powerSlider">Power (<span id="powerLabel">65</span>%)</label>
+        <input type="range" id="powerSlider" min="20" max="100" value="65" />
+      </div>
+      <div class="actions">
+        <button id="fireBtn" type="button" class="btn primary">Fire Harpoon</button>
+        <button id="resetBtn" type="button" class="btn">Reset</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

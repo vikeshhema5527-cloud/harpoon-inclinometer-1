@@ -1,0 +1,337 @@
+(() => {
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const angleSlider = document.getElementById("angleSlider");
+  const powerSlider = document.getElementById("powerSlider");
+  const angleLabel = document.getElementById("angleLabel");
+  const powerLabel = document.getElementById("powerLabel");
+  const angleValue = document.getElementById("angleValue");
+  const powerValue = document.getElementById("powerValue");
+  const scoreValue = document.getElementById("scoreValue");
+  const shotsValue = document.getElementById("shotsValue");
+  const statusBanner = document.getElementById("statusBanner");
+  const fireBtn = document.getElementById("fireBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  const GRAVITY = 420; // px/s^2
+  const WATER_Y = canvas.height - 90;
+  const LAUNCHER = { x: 110, y: WATER_Y - 18 };
+  const MAX_SPEED = 780;
+
+  const state = {
+    angleDeg: Number(angleSlider.value),
+    powerPct: Number(powerSlider.value),
+    score: 0,
+    shots: 0,
+    projectile: null,
+    target: null,
+    lastTime: 0,
+    waveOffset: 0,
+  };
+
+  function spawnTarget() {
+    const minX = 430;
+    const maxX = canvas.width - 90;
+    const radius = 24;
+    state.target = {
+      x: minX + Math.random() * (maxX - minX),
+      y: 120 + Math.random() * (WATER_Y - 180),
+      radius,
+      hit: false,
+    };
+  }
+
+  function updateHUD() {
+    angleLabel.textContent = state.angleDeg;
+    powerLabel.textContent = state.powerPct;
+    angleValue.textContent = `${state.angleDeg}°`;
+    powerValue.textContent = `${state.powerPct}%`;
+    scoreValue.textContent = state.score;
+    shotsValue.textContent = state.shots;
+  }
+
+  function setStatus(message) {
+    statusBanner.textContent = message;
+  }
+
+  function fireHarpoon() {
+    if (state.projectile) return;
+
+    const rad = (state.angleDeg * Math.PI) / 180;
+    const speed = (state.powerPct / 100) * MAX_SPEED;
+
+    state.projectile = {
+      x: LAUNCHER.x + Math.cos(rad) * 44,
+      y: LAUNCHER.y - Math.sin(rad) * 44,
+      vx: Math.cos(rad) * speed,
+      vy: -Math.sin(rad) * speed,
+      trail: [],
+    };
+    state.shots += 1;
+    updateHUD();
+    setStatus("Harpoon launched!");
+  }
+
+  function resetGame() {
+    state.score = 0;
+    state.shots = 0;
+    state.projectile = null;
+    spawnTarget();
+    updateHUD();
+    setStatus("Game reset. Adjust angle & power, then fire.");
+  }
+
+  function update(dt) {
+    state.waveOffset += dt * 45;
+
+    const p = state.projectile;
+    if (!p) return;
+
+    p.trail.push({ x: p.x, y: p.y });
+    if (p.trail.length > 24) p.trail.shift();
+
+    p.vy += GRAVITY * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+
+    // Target collision check
+    if (state.target && !state.target.hit) {
+      const dx = p.x - state.target.x;
+      const dy = p.y - state.target.y;
+      if (Math.hypot(dx, dy) <= state.target.radius + 6) {
+        state.target.hit = true;
+        state.score += 100;
+        state.projectile = null;
+        updateHUD();
+        setStatus("Direct hit! +100 points. New target spawned.");
+        spawnTarget();
+        return;
+      }
+    }
+
+    // Out of bounds / water splash
+    if (p.x > canvas.width + 40 || p.x < -40 || p.y > WATER_Y + 25) {
+      state.projectile = null;
+      setStatus("Missed! Adjust the inclinometer angle or power.");
+    }
+  }
+
+  function drawSkyAndWater() {
+    const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
+    sky.addColorStop(0, "#0d2236");
+    sky.addColorStop(1, "#1e4463");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, canvas.width, WATER_Y);
+
+    // Horizon glow
+    ctx.fillStyle = "rgba(240, 180, 76, 0.12)";
+    ctx.fillRect(0, WATER_Y - 30, canvas.width, 30);
+
+    // Water surface
+    ctx.fillStyle = "#0a2a43";
+    ctx.fillRect(0, WATER_Y, canvas.width, canvas.height - WATER_Y);
+
+    ctx.beginPath();
+    ctx.moveTo(0, WATER_Y);
+    for (let x = 0; x <= canvas.width; x += 24) {
+      const y = WATER_Y + Math.sin((x + state.waveOffset) * 0.03) * 5;
+      ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = "#4fa3d1";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+
+  function drawInclinometerArc() {
+    const radius = 85;
+    ctx.save();
+    ctx.translate(LAUNCHER.x, LAUNCHER.y);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, -Math.PI / 2, 0);
+    ctx.strokeStyle = "rgba(240, 180, 76, 0.35)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Tick marks every 15 degrees
+    for (let deg = 0; deg <= 90; deg += 15) {
+      const rad = (deg * Math.PI) / 180;
+      const inner = radius - (deg % 30 === 0 ? 12 : 6);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(rad) * inner, -Math.sin(rad) * inner);
+      ctx.lineTo(Math.cos(rad) * radius, -Math.sin(rad) * radius);
+      ctx.strokeStyle = "rgba(237, 243, 248, 0.55)";
+      ctx.lineWidth = deg % 30 === 0 ? 2 : 1;
+      ctx.stroke();
+    }
+
+    // Current angle guide line
+    const currentRad = (state.angleDeg * Math.PI) / 180;
+    ctx.beginPath();
+    ctx.setLineDash([6, 6]);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(currentRad) * (radius + 25), -Math.sin(currentRad) * (radius + 25));
+    ctx.strokeStyle = "rgba(240, 180, 76, 0.85)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.restore();
+  }
+
+  function drawLauncher() {
+    // Boat/deck platform
+    ctx.fillStyle = "#5c3d28";
+    ctx.beginPath();
+    ctx.moveTo(30, WATER_Y - 12);
+    ctx.lineTo(185, WATER_Y - 12);
+    ctx.lineTo(165, WATER_Y + 18);
+    ctx.lineTo(48, WATER_Y + 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#3a2517";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Harpoon barrel
+    const rad = (state.angleDeg * Math.PI) / 180;
+    ctx.save();
+    ctx.translate(LAUNCHER.x, LAUNCHER.y);
+    ctx.rotate(-rad);
+    ctx.fillStyle = "#c9d6e2";
+    ctx.fillRect(0, -5, 48, 10);
+    ctx.fillStyle = "#f0b44c";
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTarget() {
+    if (!state.target) return;
+    const { x, y, radius } = state.target;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#e05d5d";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.65, 0, Math.PI * 2);
+    ctx.fillStyle = "#edf3f8";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.3, 0, Math.PI * 2);
+    ctx.fillStyle = "#e05d5d";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawProjectile() {
+    const p = state.projectile;
+    if (!p) return;
+
+    // Trail
+    if (p.trail.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(p.trail[0].x, p.trail[0].y);
+      for (let i = 1; i < p.trail.length; i += 1) {
+        ctx.lineTo(p.trail[i].x, p.trail[i].y);
+      }
+      ctx.strokeStyle = "rgba(240, 180, 76, 0.5)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Harpoon arrow
+    const angle = Math.atan2(p.vy, p.vx);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(angle);
+    ctx.strokeStyle = "#edf3f8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-16, 0);
+    ctx.lineTo(10, 0);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f0b44c";
+    ctx.beginPath();
+    ctx.moveTo(14, 0);
+    ctx.lineTo(4, -5);
+    ctx.lineTo(4, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function render() {
+    drawSkyAndWater();
+    drawInclinometerArc();
+    drawTarget();
+    drawLauncher();
+    drawProjectile();
+  }
+
+  function loop(timestamp) {
+    if (!state.lastTime) state.lastTime = timestamp;
+    const dt = Math.min((timestamp - state.lastTime) / 1000, 0.05);
+    state.lastTime = timestamp;
+
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // Controls
+  angleSlider.addEventListener("input", () => {
+    state.angleDeg = Number(angleSlider.value);
+    updateHUD();
+  });
+
+  powerSlider.addEventListener("input", () => {
+    state.powerPct = Number(powerSlider.value);
+    updateHUD();
+  });
+
+  fireBtn.addEventListener("click", fireHarpoon);
+  resetBtn.addEventListener("click", resetGame);
+
+  window.addEventListener("keydown", (event) => {
+    if (event.code === "ArrowUp") {
+      event.preventDefault();
+      state.angleDeg = Math.min(80, state.angleDeg + 1);
+      angleSlider.value = state.angleDeg;
+      updateHUD();
+    } else if (event.code === "ArrowDown") {
+      event.preventDefault();
+      state.angleDeg = Math.max(5, state.angleDeg - 1);
+      angleSlider.value = state.angleDeg;
+      updateHUD();
+    } else if (event.code === "ArrowRight") {
+      event.preventDefault();
+      state.powerPct = Math.min(100, state.powerPct + 1);
+      powerSlider.value = state.powerPct;
+      updateHUD();
+    } else if (event.code === "ArrowLeft") {
+      event.preventDefault();
+      state.powerPct = Math.max(20, state.powerPct - 1);
+      powerSlider.value = state.powerPct;
+      updateHUD();
+    } else if (event.code === "Space") {
+      event.preventDefault();
+      fireHarpoon();
+    }
+  });
+
+  // Start
+  spawnTarget();
+  updateHUD();
+  requestAnimationFrame(loop);
+})();
