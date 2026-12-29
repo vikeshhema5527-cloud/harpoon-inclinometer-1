@@ -25,6 +25,7 @@
   const WATER_Y = CANVAS_HEIGHT - 90;
   const LAUNCHER = { x: 110, y: WATER_Y - 18 };
   const MAX_SPEED = 780;
+  const TENSION_LIMIT = 59;
 
   const state = {
     angleDeg: Number(angleSlider.value),
@@ -79,7 +80,7 @@
       trail: [],
     };
     state.shots += 1;
-    state.tension = Math.min(100, Math.max(state.tension, state.powerPct * 0.65));
+    state.tension = Math.min(TENSION_LIMIT, Math.max(state.tension, state.powerPct * 0.55));
     updateHUD();
     setStatus("Harpoon launched!");
   }
@@ -105,9 +106,9 @@
       return;
     }
 
-    // Update tension dynamically from projectile speed
+    // Update tension dynamically from projectile speed, capped at TENSION_LIMIT (59%)
     const speed = Math.hypot(p.vx, p.vy);
-    const targetTension = Math.min(100, (speed / MAX_SPEED) * 100);
+    const targetTension = Math.min(TENSION_LIMIT, (speed / MAX_SPEED) * TENSION_LIMIT);
     state.tension += (targetTension - state.tension) * Math.min(1, dt * 5);
 
     p.trail.push({ x: p.x, y: p.y });
@@ -125,7 +126,7 @@
       if (Math.hypot(dx, dy) <= state.target.radius + 6) {
         state.target.hit = true;
         state.score += 100;
-        state.tension = 100;
+        state.tension = TENSION_LIMIT;
         state.projectile = null;
         updateHUD();
         setStatus("Direct hit! +100 points. New target spawned.");
@@ -462,9 +463,9 @@
       return;
     }
 
-    // Update tension dynamically from projectile speed
+    // Update tension dynamically from projectile speed, capped at TENSION_LIMIT (59%)
     const speed = Math.hypot(p.vx, p.vy);
-    const targetTension = Math.min(100, (speed / MAX_SPEED) * 100);
+    const targetTension = Math.min(TENSION_LIMIT, (speed / MAX_SPEED) * TENSION_LIMIT);
     state.tension += (targetTension - state.tension) * Math.min(1, dt * 5);
 
     // Trail
@@ -574,29 +575,32 @@
   }
 
   function drawTensionGauge() {
-    const x = CANVAS_WIDTH - 210;
-    const y = 26;
-    const w = 180;
+    const x = CANVAS_WIDTH - 220;
+    const y = 28;
+    const w = 190;
     const h = 16;
-    const pct = Math.max(0, Math.min(100, state.tension)) / 100;
+    const clamped = Math.max(0, Math.min(TENSION_LIMIT, state.tension));
+    const pct = clamped / 100;
+    const limitX = x + (TENSION_LIMIT / 100) * w;
 
     ctx.save();
-    ctx.fillStyle = "rgba(7, 21, 34, 0.78)";
-    ctx.strokeStyle = "rgba(115, 179, 214, 0.35)";
+    ctx.fillStyle = "rgba(7, 21, 34, 0.82)";
+    ctx.strokeStyle = clamped >= TENSION_LIMIT ? "rgba(224, 93, 93, 0.85)" : "rgba(115, 179, 214, 0.35)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(x - 10, y - 20, w + 20, h + 32, 10);
+    ctx.roundRect(x - 10, y - 22, w + 20, h + 34, 10);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = "#8fb0c7";
     ctx.font = "600 10px system-ui, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("LINE TENSION", x, y - 7);
+    ctx.fillText("TENSION", x, y - 8);
 
-    ctx.fillStyle = "#eef5fa";
+    ctx.fillStyle = clamped >= TENSION_LIMIT ? "#ff8a8a" : "#eef5fa";
+    ctx.font = "700 11px system-ui, sans-serif";
     ctx.textAlign = "right";
-    ctx.fillText(`${Math.round(state.tension)}%`, x + w, y - 7);
+    ctx.fillText(`${Math.round(clamped)}% / ${TENSION_LIMIT}% MAX`, x + w, y - 8);
 
     // Track
     ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
@@ -604,20 +608,28 @@
     ctx.roundRect(x, y, w, h, 8);
     ctx.fill();
 
-    // Fill color shifts with tension level
+    // Fill color shifts as tension approaches the 59% limit
     let fillColor = "#4ecdc4";
-    if (state.tension >= 75) {
+    if (clamped >= TENSION_LIMIT * 0.9) {
       fillColor = "#e05d5d";
-    } else if (state.tension >= 45) {
+    } else if (clamped >= TENSION_LIMIT * 0.6) {
       fillColor = "#f0b44c";
     }
 
-    if (pct > 0.01) {
+    if (pct > 0.005) {
       ctx.fillStyle = fillColor;
       ctx.beginPath();
       ctx.roundRect(x, y, w * pct, h, 8);
       ctx.fill();
     }
+
+    // 59% Limit marker line
+    ctx.beginPath();
+    ctx.moveTo(limitX, y - 2);
+    ctx.lineTo(limitX, y + h + 2);
+    ctx.strokeStyle = "#ffd075";
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
     ctx.restore();
   }
