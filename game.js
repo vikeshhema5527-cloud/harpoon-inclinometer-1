@@ -125,27 +125,70 @@
   }
 
   function drawSkyAndWater() {
+    // Sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
-    sky.addColorStop(0, "#0d2236");
-    sky.addColorStop(1, "#1e4463");
+    sky.addColorStop(0, "#0b2238");
+    sky.addColorStop(0.55, "#19486b");
+    sky.addColorStop(0.88, "#3e7894");
+    sky.addColorStop(1, "#e8b67b");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, CANVAS_WIDTH, WATER_Y);
 
-    // Horizon glow
-    ctx.fillStyle = "rgba(240, 180, 76, 0.12)";
-    ctx.fillRect(0, WATER_Y - 30, CANVAS_WIDTH, 30);
+    // Distant sun glow near the horizon
+    const sunX = CANVAS_WIDTH * 0.72;
+    const sunY = WATER_Y - 18;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 130);
+    sunGlow.addColorStop(0, "rgba(255, 226, 158, 0.85)");
+    sunGlow.addColorStop(0.3, "rgba(240, 180, 76, 0.35)");
+    sunGlow.addColorStop(1, "rgba(240, 180, 76, 0)");
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 130, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Water surface
-    ctx.fillStyle = "#0a2a43";
+    // Horizon line
+    ctx.beginPath();
+    ctx.moveTo(0, WATER_Y);
+    ctx.lineTo(CANVAS_WIDTH, WATER_Y);
+    ctx.strokeStyle = "rgba(255, 214, 140, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Deep ocean water gradient
+    const water = ctx.createLinearGradient(0, WATER_Y, 0, CANVAS_HEIGHT);
+    water.addColorStop(0, "#124c6e");
+    water.addColorStop(0.45, "#0b2f4a");
+    water.addColorStop(1, "#061929");
+    ctx.fillStyle = water;
     ctx.fillRect(0, WATER_Y, CANVAS_WIDTH, CANVAS_HEIGHT - WATER_Y);
 
+    // Sun reflection shimmer on water
+    const reflection = ctx.createRadialGradient(sunX, WATER_Y + 8, 6, sunX, WATER_Y + 24, 110);
+    reflection.addColorStop(0, "rgba(255, 218, 138, 0.35)");
+    reflection.addColorStop(1, "rgba(255, 218, 138, 0)");
+    ctx.fillStyle = reflection;
+    ctx.fillRect(sunX - 110, WATER_Y, 220, CANVAS_HEIGHT - WATER_Y);
+
+    // Background wave layer
+    ctx.beginPath();
+    ctx.moveTo(0, CANVAS_HEIGHT);
+    for (let x = 0; x <= CANVAS_WIDTH; x += 24) {
+      const y = WATER_Y + 14 + Math.sin((x - state.waveOffset * 0.6) * 0.025) * 4;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(CANVAS_WIDTH, CANVAS_HEIGHT);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(8, 36, 58, 0.55)";
+    ctx.fill();
+
+    // Foreground animated wave crest
     ctx.beginPath();
     ctx.moveTo(0, WATER_Y);
     for (let x = 0; x <= CANVAS_WIDTH; x += 24) {
       const y = WATER_Y + Math.sin((x + state.waveOffset) * 0.03) * 5;
       ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = "#4fa3d1";
+    ctx.strokeStyle = "#5cc3e0";
     ctx.lineWidth = 2.5;
     ctx.stroke();
   }
