@@ -381,24 +381,58 @@
 
   function drawTarget() {
     if (!state.target) return;
-    const { x, y, radius } = state.target;
+    const bob = Math.sin(state.waveOffset * 0.045) * 4;
+    const x = state.target.x;
+    const y = state.target.y + bob;
+    const radius = state.target.radius;
 
     ctx.save();
     ctx.translate(x, y);
 
+    // Subtle glow behind target for contrast
+    const glow = ctx.createRadialGradient(0, 0, radius * 0.4, 0, 0, radius + 14);
+    glow.addColorStop(0, "rgba(255, 208, 117, 0.25)");
+    glow.addColorStop(1, "rgba(255, 208, 117, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius + 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Vertical tether line down toward water
+    ctx.beginPath();
+    ctx.moveTo(0, radius);
+    ctx.lineTo(0, Math.max(radius, WATER_Y - y + 10));
+    ctx.strokeStyle = "rgba(180, 200, 215, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Outer target ring
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
     ctx.fillStyle = "#e05d5d";
     ctx.fill();
+    ctx.strokeStyle = "#5c1b1b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
+    // White ring
     ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.65, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius * 0.66, 0, Math.PI * 2);
     ctx.fillStyle = "#edf3f8";
     ctx.fill();
 
+    // Inner bullseye
     ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.3, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius * 0.32, 0, Math.PI * 2);
     ctx.fillStyle = "#e05d5d";
+    ctx.fill();
+
+    // Center pin highlight
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.1, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffd075";
     ctx.fill();
 
     ctx.restore();
